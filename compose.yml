@@ -1,0 +1,6 @@
+services:
+  train:
+    build: ./model
+    volumes:
+      - .:/app
+    command: python model/train.py
