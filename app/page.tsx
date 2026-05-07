@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
-import { useEffect, useRef } from "react"
+import { useEffect, useState, useRef } from "react"
 
+import { Typewriter } from "@/components/typewriter"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -16,8 +16,14 @@ export default function Page() {
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
+  function scrollToBottom() {
+    bottomRef.current?.scrollIntoView({
+      behavior: "smooth",
+    })
+  }
+
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+    scrollToBottom()
   }, [messages])
 
   function handleSubmitMessage() {
@@ -31,10 +37,7 @@ export default function Page() {
     setInput("")
 
     const response = processPrompt(prompt)
-    setTimeout(
-      () => setMessages((prev) => [...prev, { content: response }]),
-      500
-    )
+    setMessages((prev) => [...prev, { content: response }])
   }
 
   return (
@@ -58,7 +61,11 @@ export default function Page() {
                   : "mr-auto bg-neutral-800"
               }`}
             >
-              {message.content}
+              {!message.isMine && i + 1 === messages.length ? (
+                <Typewriter text={message.content} onUpdate={scrollToBottom} />
+              ) : (
+                <span>{message.content}</span>
+              )}
             </Card>
           </div>
         ))}
@@ -72,6 +79,12 @@ export default function Page() {
             placeholder="Say anything"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyUp={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault()
+                handleSubmitMessage()
+              }
+            }}
             className="border-neutral-800 bg-neutral-900 text-white placeholder:text-neutral-500"
           />
           <Button variant="secondary" onClick={handleSubmitMessage}>
