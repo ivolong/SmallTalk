@@ -1,7 +1,8 @@
+from collections import defaultdict
 import json
 
 
-TRAINING_TEXT_FILE = "model/on-studies-by-samuel-johnson.txt"
+TRAINING_TEXT_FILE = "model/input.txt"
 MODEL_OUTPUT_FILE = "lib/model.json"
 
 
@@ -10,16 +11,12 @@ def tokenize(text):
 
 
 def build_model(tokens):
-    model = {}
+    model = defaultdict(lambda: defaultdict(list))
 
-    for i in range(len(tokens) - 1):
-        word = tokens[i]
-        next_word = tokens[i + 1]
+    for i in range(len(tokens) - 2):
+        [word1, word2, word3] = tokens[i : i + 3]
 
-        if word not in model:
-            model[word] = []
-
-        model[word].append(next_word)
+        model[word1][word2].append(word3)
 
     return model
 
@@ -31,7 +28,7 @@ def main():
     tokens = tokenize(text)
     model = build_model(tokens)
 
-    with open(MODEL_OUTPUT_FILE, "w") as f:
+    with open(MODEL_OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(model, f)
 
     print("Model generated")

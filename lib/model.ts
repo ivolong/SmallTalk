@@ -1,39 +1,57 @@
 import model from "@/lib/model.json"
 
-const MODEL = model as Record<string, string[]>
+type Model = Record<string, Record<string, string[]>>
 
-function pickRandom(array: string[]) {
+const MODEL = model as Model
+
+function pickRandom<T>(array: T[]): T {
   return array[Math.floor(Math.random() * array.length)]
 }
 
 function randomKey(model: object) {
-  const keys = Object.keys(model)
-  return pickRandom(keys)
+  return pickRandom(Object.keys(model))
+}
+
+function randomSequentialWordPair(model: Model) {
+  const word1 = randomKey(model)
+  const word2 = randomKey(model[word1])
+
+  return [word1, word2]
 }
 
 export function processPrompt(prompt: string) {
-  let words = prompt.toLowerCase().split(" ")
+  const promptWords = prompt.toLowerCase().split(" ")
 
-  let current = words[words.length - 1]
+  let [word1, word2] = randomSequentialWordPair(MODEL)
 
-  if (!MODEL[current]) {
-    current = randomKey(MODEL)
-    words = [current]
+  if (promptWords.length >= 2) {
+    const promptWord1 = promptWords[promptWords.length - 2]
+    const promptWord2 = promptWords[promptWords.length - 1]
+
+    if (MODEL[promptWord1]?.[promptWord2]) {
+      word1 = promptWord1
+      word2 = promptWord2
+    }
   }
 
-  for (let i = 0; i < 20; i++) {
-    const options = MODEL[current]
+  const response: string[] = []
+
+  for (let i = 0; i < 30; i++) {
+    const options = MODEL[word1]?.[word2]
 
     if (!options || options.length === 0) {
-      current = randomKey(model)
-      words.push(current)
-      continue
+      const [nextWord1, nextWord2] = randomSequentialWordPair(MODEL)
+      word1 = nextWord1
+      word2 = nextWord2
     }
 
     const nextWord = pickRandom(options)
-    words.push(nextWord)
-    current = nextWord
+
+    response.push(nextWord)
+
+    word1 = word2
+    word2 = nextWord
   }
 
-  return words.join(" ")
+  return response.join(" ")
 }
